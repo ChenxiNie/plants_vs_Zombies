@@ -64,8 +64,17 @@ export function cell(e){
 const fx=[]
 export function effect(name,p,onBounce){
   if(name==='reset'){fx.length=0;return}
-  if(!['plant','dig','kill','hit','boom','nectar'].includes(name))return
+  if(!['plant','dig','kill','hit','boom','nectar','land','encore'].includes(name))return
   const x=X(p.x),y=Y(p.r)
+  if(name==='land'||name==='encore'){
+    const color=name==='land'?'#ffde87':'#65fff5'
+    for(let i=0;i<12;i++){
+      const a=i*tau/12
+      fx.push({name:'spark',x,y:y+36,age:0,life:.42,dx:Math.cos(a)*110,
+        dy:-80+Math.sin(a)*55,radius:4,color})
+    }
+    return
+  }
   if(name==='kill'){
     fx.push({name,x,y:y+42,age:0,life:DEFEAT_DURATION,type:p.t,...pose(p,clock),onBounce})
   }

@@ -5,7 +5,7 @@ import {chapters} from './scenery.js'
 // Choose a representative enemy that actually appears in the level.
 function preview(level){
   const types=new Set(level.waves.flat().map(([, ,t])=>t))
-  return [3,7,6,5,4,2,1,0].find(t=>types.has(t))
+  return [3,8,10,7,6,5,4,2,1,0].find(t=>types.has(t))
 }
 
 export function showMap(sheet,game,won,choose,back){

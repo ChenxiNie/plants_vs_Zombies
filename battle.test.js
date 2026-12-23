@@ -75,7 +75,10 @@ function defend(game){
 }
 
 levels.forEach(({name,waves},index)=>test(name+' can be won with ordinary planting',()=>{
-  const game=new Battle(index)
+  let additions=0
+  const game=new Battle(index,name=>{
+    if(name==='throw'||name==='encore')additions++
+  })
   while(defend(game)){ /* free placement time before the first wave */ }
   game.phase='play'
   for(let second=0;second<240 && game.phase==='play';second+=2){
@@ -83,7 +86,8 @@ levels.forEach(({name,waves},index)=>test(name+' can be won with ordinary planti
     if(game.phase==='play')defend(game)
   }
   assert.equal(game.phase,'won')
-  assert.equal(game.kills,waves.flat().length)
+  assert.equal(game.total,waves.flat().length+additions)
+  assert.equal(game.kills,game.total)
   assert.equal(game.wave,waves.length-1)
   assert.equal(game.foes.length,0)
 }))

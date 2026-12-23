@@ -2,6 +2,9 @@ import {levels} from './levels.js'
 export {levels}
 
 export const DEFEAT_DURATION = 1.25
+export const THROW_DURATION = .88
+export const BEAT = .5
+export const GIANT=8, RIDER=9, DANCER=10, BACKUP=11
 export const plants = [
   {name:'蜜心花', cost:50, hp:110, cd:4, info:'每 10 秒产出 25 花蜜'},
   {name:'弹弓萝卜', cost:100, hp:130, cd:2.5, info:'向前发射石子，主力攻击手'},
@@ -17,8 +20,23 @@ export const enemies = [
   {name:'灯笼瓜',info:'生命值低于一半时，移动速度翻倍。',hp:200, speed:.235, bite:38},
   {name:'潜水瓜',info:'潜水时躲开直射，在第六列中间浮出水面。',hp:165, speed:.27, bite:40},
   {name:'风筝瓜',info:'飞过前排，在第六列降落。空中也会受伤。',hp:200, speed:.30, bite:44},
-  {name:'霜甲瓜',info:'免疫减速，一颗爆爆莓就能击败它。',hp:350, speed:.245, bite:44}
+  {name:'霜甲瓜',info:'免疫减速，一颗爆爆莓就能击败它。',hp:350, speed:.245, bite:44},
+  {name:'巨人瓜',info:'半血时把背上的小倭瓜向前抛出。',hp:760, speed:.145, bite:115},
+  {name:'小倭瓜',info:'飞过前排，落地后会快速冲向小屋。',hp:75, speed:.39, bite:25},
+  {name:'舞蹈倭瓜',info:'跳满四拍就召来伴舞。提前击败可阻止召唤。',hp:230, speed:.22, bite:36},
+  {name:'伴舞瓜',info:'在领舞的相邻行登场，能独立进攻。',hp:90, speed:.22, bite:25}
 ]
+
+export function roster(level){
+  const types=new Set(level.waves.flat().map(([, ,t])=>t))
+  if(types.has(GIANT))types.add(RIDER)
+  if(types.has(DANCER))types.add(BACKUP)
+  return types
+}
+
+function targetable(z){
+  return z.hp>0 && !z.diving && !z.flight
+}
 
 export class Battle {
   constructor(index,emit=()=>{}){
@@ -49,9 +67,41 @@ export class Battle {
   spawn(){
     while(this.queue.length && this.queue[0][0]<=this.time){
       const [,r,t,x=8.67]=this.queue.shift()
-      const z={t,r,x,hp:enemies[t].hp,slow:0,walk:r*3+x,bite:0,flash:0}
-      this.updateTravel(z)
-      this.foes.push(z)
+      this.enter(t,r,x)
+    }
+  }
+  enter(t,r,x){
+    const z={t,r,x,hp:enemies[t].hp,slow:0,walk:r*3+x,bite:0,flash:0}
+    if(t===GIANT)z.carrying=true
+    if(t===DANCER||t===BACKUP)z.rhythm=0
+    this.updateTravel(z)
+    this.foes.push(z)
+    return z
+  }
+  throwRider(z){
+    z.carrying=false
+    z.heave=.36
+    // Land on the approach side of a cell so an occupied tile can stop the rider.
+    const end=Math.min(z.x,Math.max(.75,Math.floor(z.x-2.5)+.75))
+    const rider=this.enter(RIDER,z.r,z.x)
+    rider.flight={start:z.x,end,elapsed:0}
+    this.total++
+    this.emit('throw',z)
+  }
+  dance(z,dt){
+    const beat=Math.floor(z.rhythm/BEAT)
+    z.rhythm+=dt
+    if(z.t!==DANCER||beat>=4||z.rhythm<(beat+1)*BEAT)return
+    this.emit('beat',beat)
+    if(beat===3){
+      for(const row of [z.r-1,z.r+1]){
+        if(row<0||row>=5)continue
+        const partner=this.enter(BACKUP,row,z.x+.28)
+        partner.rhythm=z.rhythm
+        partner.entrance=.4
+        this.total++
+        this.emit('encore',partner)
+      }
     }
   }
   updateTravel(z){
@@ -93,6 +143,8 @@ export class Battle {
     if(z.hp<=0){
       this.kills++
       this.emit('kill',z)
+    }else if(z.carrying && z.hp<=enemies[GIANT].hp/2){
+      this.throwRider(z)
     }
   }
   tick(dt){
@@ -119,10 +171,10 @@ export class Battle {
       }else if(p.t===4){
         this.emit('boom',p)
         for(const z of this.foes){
-          if(z.hp>0 && Math.abs(z.r-p.r)<=1 && Math.abs(z.x-p.x)<=1.55)this.hit(z,360)
+          if(z.hp>0 && !z.flight && Math.abs(z.r-p.r)<=1 && Math.abs(z.x-p.x)<=1.55)this.hit(z,360)
         }
         p.hp=0
-      }else if(this.foes.some(z=>z.hp>0&&!z.diving&&z.r===p.r&&z.x>p.x-.15)){
+      }else if(this.foes.some(z=>targetable(z)&&z.r===p.r&&z.x>p.x-.15)){
         this.shots.push({x:p.x+.21,r:p.r,ice:p.t===3})
         p.recoil=.18
         p.timer=p.t===3?1.8:1.28
@@ -133,7 +185,7 @@ export class Battle {
       shot.x+=dt*4.9
       let nearest
       for(const z of this.foes){
-        if(z.hp>0&&!z.diving&&z.r===shot.r&&z.x>=shot.x-.4&&z.x<=shot.x+.25&&(!nearest||z.x<nearest.x))nearest=z
+        if(targetable(z)&&z.r===shot.r&&z.x>=shot.x-.4&&z.x<=shot.x+.25&&(!nearest||z.x<nearest.x))nearest=z
       }
       if(nearest){
         this.hit(nearest,shot.ice?15:20,shot.ice)
@@ -143,7 +195,24 @@ export class Battle {
     }
     this.shots=this.shots.filter(s=>!s.done && s.x<9)
     this.foes=this.foes.filter(z=>z.hp>0)
-    for(const z of this.foes){
+    // Newly summoned partners start on the next tick, in sync with the leader.
+    const count=this.foes.length
+    for(let i=0;i<count;i++){
+      const z=this.foes[i]
+      if(z.flight){
+        const f=z.flight
+        f.elapsed+=dt
+        const progress=Math.min(1,f.elapsed/THROW_DURATION)
+        z.x=f.start+(f.end-f.start)*progress
+        if(progress===1){
+          z.flight=null
+          this.emit('land',z)
+        }
+        continue
+      }
+      if(z.rhythm!==undefined)this.dance(z,dt)
+      if(z.entrance>0)z.entrance=Math.max(0,z.entrance-dt)
+      if(z.heave>0)z.heave=Math.max(0,z.heave-dt)
       z.flash=Math.max(0,z.flash-dt)
       z.slow=Math.max(0,z.slow-dt)
       const stats=enemies[z.t]

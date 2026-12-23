@@ -1,6 +1,6 @@
 import {showMap} from './campaign.js'
 import {chapters} from './scenery.js'
-import {Battle,plants,levels,enemies} from './battle.js'
+import {Battle,plants,levels,enemies,roster} from './battle.js'
 import {render,icon,cell,effect,enemyIcon} from './render.js'
 
 const $=s=>document.querySelector(s)
@@ -63,6 +63,14 @@ function event(name,p){
     case 'fire':tone(420,130,.09,.021);break
     case 'hit':tone(180,80,.11,.04);break
     case 'kill':tone(320,55,.24,.075,0,'triangle');break
+    case 'throw':tone(140,750,.38,.07,0,'triangle');break
+    case 'land':tone(170,45,.17,.08);break
+    case 'beat':{
+      const pitch=[220,277,330,440][p]
+      tone(pitch,pitch*.96,.28,.09,0,'triangle')
+      tone(105,50,.14,.065)
+      break
+    }
     case 'bite':tone(100,48,.18,.04,0,'triangle');break
     case 'boom':tone(175,22,.55,.18,0,'triangle');break
     case 'dig':tone(230,110,.14);break
@@ -226,8 +234,7 @@ function openMenu(kind){
   sheet.innerHTML='<h2>'+title+'</h2>'+(desc?'<p>'+desc+'</p>':'')
   dialog.scrollTop=0
   if(kind==='guide'){
-    const roster=new Set(game.level.waves.flat().map(([, ,t])=>t))
-    for(const t of roster){
+    for(const t of roster(game.level)){
       const row=document.createElement('div')
       row.className='line'
       row.innerHTML='<strong>'+enemies[t].name+'</strong><span>'+enemies[t].info+'</span>'

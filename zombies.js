@@ -1,4 +1,4 @@
-import {enemies} from './battle.js'
+import {enemies,GIANT,RIDER,DANCER,BACKUP,BEAT,THROW_DURATION} from './battle.js'
 
 // Trace the collars in atlas coordinates so the hands, sleeves and cape
 // stay attached to the body while the head keeps its hat and stem.
@@ -8,8 +8,8 @@ const collars=[
   'M1066 414 L1128 423 Q1162 440 1185 439 L1238 452 Q1253 440 1313 442 Q1350 412 1388 420 L1430 448 L1583 462',
   'M1606 415 L1670 425 Q1720 448 1742 448 L1806 461 Q1829 445 1873 450 Q1930 401 2000 438 L2172 452'
 ]
-export const heights=[111,106,120,145,112,112,105,125]
-const base=[0,1,2,3,0,0,1,2]
+export const heights=[111,106,120,145,112,112,105,125,164,76,120,96]
+const base=[0,1,2,3,0,0,1,2,2,0,1,1]
 export const parts=[]
 const surface=()=>{
   const canvas=document.createElement('canvas')
@@ -63,6 +63,40 @@ function gradient(g,y,h,...colors){
   return fill
 }
 function gear(g,t){
+  if(t===GIANT){
+    // Riveted iron brow and a pair of curved ivory horns.
+    for(const side of [0,1]){
+      g.save()
+      if(side){g.translate(240,0);g.scale(-1,1)}
+      path(g,'M76 45 Q37 53 24 11 Q9 68 61 74Z',gradient(g,11,65,'#fffbe6','#ffe38b','#a26225'))
+      path(g,'M52 42 L71 51 L60 75 L42 66Z','#e59721')
+      g.restore()
+    }
+    path(g,'M51 47 Q121 24 183 49 L191 73 Q110 47 45 70Z',gradient(g,35,38,'#d7e5ef','#526177','#1e2135'))
+    for(const x of [61,85,146,170])ellipse(g,x,49+Math.abs(110-x)*.15,5,5,'#ffb526',pen,3)
+    path(g,'M115 33 L131 48 L114 68 L99 48Z','#fabe3b')
+    path(g,'M115 39 L123 48 L114 59 L106 48Z','#ee3319',null)
+  }
+  if(t===RIDER){
+    path(g,'M64 59 Q68 16 114 23 Q157 23 166 62Z',gradient(g,24,34,'#ff6d45','#d31930'))
+    path(g,'M107 24 L102 9 M81 13 L131 5',null,pen,8)
+    path(g,'M81 13 L131 5',null,'#fdc828',5)
+    path(g,'M40 69 Q74 46 163 54 L173 68 Q113 60 49 82Z','#ff4931')
+    ellipse(g,112,42,10,10,'#ffe269')
+  }
+  if(t===DANCER||t===BACKUP){
+    const accent=t===DANCER?'#ff3bad':'#24fbd6'
+    path(g,'M48 91 C40 0 174 -1 181 94',null,'#281237',18)
+    path(g,'M48 91 C40 0 174 -1 181 94',null,accent,7)
+    ellipse(g,183,94,20,30,'#361249')
+    ellipse(g,185,94,13,22,accent,'#fff5b0',3)
+    path(g,'M191 85 L181 94 L189 94 L179 104',null,'#381537',4)
+    path(g,'M36 91 L159 79 L156 105 Q135 134 99 105 L88 102 Q63 129 42 110Z',
+      gradient(g,80,40,'#220946','#6535a8','#11102f'),pen,9)
+    path(g,'M36 91 L159 79 L156 105 Q135 134 99 105 L88 102 Q63 129 42 110Z',null,accent,5)
+    path(g,'M54 102 L65 93 M111 104 L130 88 M123 106 L140 92',null,'#fff',4)
+    if(t===DANCER)path(g,'M146 34 L155 49 L175 47 L163 62 L171 81 L151 74 L135 87 L136 66 L119 56 L140 53Z','#ffdc31','#5c1f17',4)
+  }
   if(t===4){
     // Scalloped paper hood and flame.
     path(g,'M69 66 Q87 19 131 25 Q172 26 186 78 Q125 49 69 66Z',gradient(g,24,46,'#ffb642','#fc491e','#ad1414'))
@@ -93,6 +127,50 @@ function gear(g,t){
     path(g,'M58 67 L111 52 L179 72 L169 89 L155 69 L134 72 L116 86 L104 67 L78 73 L68 85Z','#8dfaff','#133557',4)
     path(g,'M118 33 L134 56 L117 73 L101 56Z','#f4ffff','#1159a0',4)
     path(g,'M118 45 L125 56 L117 65 L109 56Z','#218ced',null)
+  }
+}
+const seatX=235,seatY=149
+function passenger(g,tilt){
+  g.save()
+  g.translate(seatX,seatY)
+  g.rotate(tilt)
+  const size=240*heights[RIDER]/heights[GIANT]
+  g.drawImage(parts[RIDER].body,-size/2,-size,size,size)
+  g.drawImage(parts[RIDER].head,-size/2,-size,size,size)
+  g.restore()
+}
+function basket(g){
+  path(g,'M172 133 L268 125 L253 185 Q219 206 174 183Z',gradient(g,130,62,'#ffc365','#984213'))
+  for(let i=0;i<5;i++)path(g,'M'+(186+i*16)+' 143 l-4 42',null,'#6c2c14',4)
+  path(g,'M170 125 L268 119 L270 135 L172 144Z',gradient(g,118,26,'#ffe690','#df8731'))
+  path(g,'M176 154 L258 147 M178 172 L252 167',null,'#ffda78',4)
+  path(g,'M179 129 Q166 175 126 186',null,pen,13)
+  path(g,'M179 129 Q166 175 126 186',null,'#c27b30',6)
+  ellipse(g,177,132,5,5,'#ffdc69',pen,2)
+}
+function danceArm(g,phase,lead){
+  g.save()
+  g.translate(151,161)
+  g.rotate(-.56+.51*Math.sin(phase))
+  const cuff=lead?'#ff3bad':'#24fbd6'
+  path(g,'M-4 0 L23 14 L47 -7',null,pen,19)
+  path(g,'M-4 0 L23 14 L47 -7',null,'#b3c746',11)
+  path(g,'M32 -3 L43 10 L52 3 L41 -11Z',cuff,pen,3)
+  path(g,'M42 -9 Q37 -19 44 -18 L49 -14 L59 -31 Q69 -35 65 -24 L60 -15 Q77 -12 64 -1 L53 2Z','#fff6c7',pen,4)
+  g.restore()
+}
+function rhythmEffects(g,phase,lead){
+  const accent=lead?'#ff60c9':'#58ffe9'
+  ellipse(g,0,-6,89+9*Math.sin(phase*2),19,'#842bb04d',accent,4)
+  for(let i=0;i<2;i++){
+    const u=(phase/tau+i*.5)%1
+    g.save()
+    g.translate((i?1:-1)*(96+8*Math.sin(phase)),-92-144*u)
+    g.rotate(Math.sin(phase+i)*.3)
+    g.globalAlpha*=Math.sin(u*Math.PI)
+    path(g,'M-3 0 V-31 L17 -23 L17 -12 L4 -17 V1Z',accent,pen,3)
+    ellipse(g,-6,3,10,7,accent,pen,3)
+    g.restore()
   }
 }
 function lantern(g,angle,angry){
@@ -138,6 +216,9 @@ export function prepareZombies(cuts,sprites){
       g.resetTransform()
       if(t===7)g.filter='hue-rotate(134deg) saturate(.85)'
       if(t===4)g.filter='hue-rotate(-30deg) saturate(1.3)'
+      if(t===GIANT)g.filter='hue-rotate(-25deg) saturate(1.25)'
+      if(t===DANCER)g.filter='hue-rotate(-52deg) saturate(1.25)'
+      if(t===BACKUP)g.filter='hue-rotate(70deg)'
       g.drawImage(sprites[6+i],0,0)
       g.restore()
       return canvas
@@ -162,14 +243,28 @@ export function prepareZombies(cuts,sprites){
 export function enemyIcon(t,canvas=surface()){
   canvas.width=canvas.height=240
   const g=canvas.getContext('2d')
+  if(t===GIANT){
+    g.translate(-16,14)
+    g.scale(.88,.88)
+  }
   if(t===6)kite(g,.11)
   g.drawImage(parts[t].body,0,0)
   g.drawImage(parts[t].head,0,0)
+  if(t===GIANT){passenger(g,.1);basket(g)}
+  if(t===DANCER||t===BACKUP)danceArm(g,-1,t===DANCER)
   if(t===4)lantern(g,.1,false)
   return canvas
 }
 
 export function pose(z,clock,ready=false){
+  if(z.flight){
+    const u=z.flight.elapsed/THROW_DURATION
+    return {angle:-tau*u,lift:(1-u)*(heights[GIANT]*(240-seatY)/240+395*u),phase:0}
+  }
+  if(z.rhythm!==undefined&&!z.eating){
+    const phase=(ready?clock:z.rhythm)*Math.PI/BEAT
+    return {angle:.19*Math.sin(phase),lift:8*Math.sin(phase)**2+30*(z.entrance||0),phase}
+  }
   // walk advances 13 units per 123px tile. One planted step spans two
   // stride amplitudes, keeping the foot stationary as the body advances.
   const stride=base[z.t]===1?33:27
@@ -185,6 +280,7 @@ export function pose(z,clock,ready=false){
     return {angle:.04*wave,lift:lift+wave*1.6,phase}
   }
   const bounce=base[z.t]===1?6:3.5
+  if(z.heave>0)return {angle:-.22*z.heave/.36,lift:0,phase}
   return {angle:.052*Math.sin(phase-.65),lift:bounce*Math.cos(phase)**2,phase}
 }
 
@@ -227,7 +323,20 @@ export function drawZombie(g,z,x,y,aspect,clock,ready,water){
   g.translate(x,y)
   g.scale(1/Math.max(.78,aspect),Math.min(1,aspect/.78))
   g.scale(h/240,h/240)
+  if(z.flight){
+    const u=z.flight.elapsed/THROW_DURATION
+    const offset=heights[GIANT]*(seatX-120)/h*(1-u)
+    g.translate(offset,0)
+    ellipse(g,0,-6,65-20*Math.sin(Math.PI*u),12,'#40291844')
+    g.translate(0,-120-drop)
+    g.rotate(angle)
+    g.drawImage(rig.body,-120,-120)
+    g.drawImage(rig.head,-120,-120)
+    g.restore()
+    return lift
+  }
   ellipse(g,0,-6,z.flying?48:78,16,water?'#0c597c55':'#432a0e44')
+  if(z.rhythm!==undefined)rhythmEffects(g,(ready?clock:z.rhythm)*Math.PI/BEAT,z.t===DANCER)
   if(z.slow>0)ellipse(g,0,-8,83,18,'#9bffffbd')
   g.save()
   if(water){
@@ -243,8 +352,9 @@ export function drawZombie(g,z,x,y,aspect,clock,ready,water){
     kite(g,.16+.13*Math.sin(clock*4+z.walk),z.flying?1:.6)
   }
   for(let i=0;i<2;i++){
-    drawLeg(g,rig,i,phase,still,z.flying,z.flying||z.diving?0:drop,base[z.t]===1)
+    drawLeg(g,rig,i,phase,still&&z.rhythm===undefined,z.flying,z.flying||z.diving?0:drop,base[z.t]===1)
   }
+  g.save()
   g.translate(120,240)
   g.rotate(angle*.7)
   g.drawImage(rig.torso,-120,-240)
@@ -254,6 +364,12 @@ export function drawZombie(g,z,x,y,aspect,clock,ready,water){
     g.translate(-120,-240)
     lantern(g,Math.sin(phase)*.31,angry)
   }
+  g.restore()
+  if(z.t===GIANT){
+    if(z.carrying)passenger(g,.11*Math.sin(clock*4))
+    basket(g)
+  }
+  if(z.rhythm!==undefined)danceArm(g,(ready?clock:z.rhythm)*Math.PI/BEAT,z.t===DANCER)
   g.restore()
   if(water){
     const wave=clock*4+z.walk
