@@ -1,0 +1,8 @@
+{
+  "name": "squash-invasion-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "build": "node web.mjs" },
+  "devDependencies": { "esbuild": "0.28.2" }
+}

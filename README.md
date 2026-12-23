@@ -93,3 +93,17 @@ npm.cmd start
 - [关卡与波次](levels.js) · [战斗逻辑](battle.js) · [选关地图](campaign.js)
 - [交互与音效](game.js) · [场景](scenery.js) · [行走动画](zombies.js) · [战斗绘制与掉头动画](render.js)
 - [美术记录](assets/art.md) 包含角色和场景的生成提示词。
+
+## 桌面版
+
+在 [GitHub Releases](https://github.com/ChenxiNie/plants_vs_Zombies/releases) 下载离线版。桌面版包含全部 20 关和游戏素材，无需启动服务器。选关记录、通关标记和音效开关保存在本机，与浏览器版分开。
+
+### macOS
+
+支持 macOS 13 及以上的 Apple 芯片和 Intel Mac。打开 `SquashInvasion-macOS-universal.dmg`，把「倭瓜来袭！」拖入 Applications，推出磁盘映像，从「应用程序」启动。这个版本使用 ad hoc 签名，尚无 Apple Developer ID 签名和公证。如遇首次打开提示，请先核对下载来源和 SHA-256，再参阅 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
+
+在安装了 Xcode 命令行工具和 Node.js 的 Mac 上，运行 `desktop/macos/build.sh` 生成 DMG，再运行 `desktop/macos/check.sh` 挂载并验证安装包。
+
+## 许可证
+
+代码和原创美术素材均采用 [MIT 许可证](LICENSE)。第三方名称和商标归各自权利人所有。
