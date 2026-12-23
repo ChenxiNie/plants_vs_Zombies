@@ -1,0 +1,63 @@
+#!/usr/bin/python3
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("WebKit", "6.0")
+from gi.repository import Gio, GLib, Gtk, WebKit
+
+
+ROOT = Path("/app/share/squash-invasion")
+APP_ID = "io.github.chenxinie.plants_vs_Zombies"
+
+
+class Game(Gtk.Application):
+    def __init__(self, testing):
+        flags = Gio.ApplicationFlags.NON_UNIQUE if testing else Gio.ApplicationFlags.FLAGS_NONE
+        super().__init__(application_id=APP_ID, flags=flags)
+        self.testing = testing
+        self.passed = False
+
+    def do_activate(self):
+        if self.get_active_window():
+            self.get_active_window().present()
+            return
+        window = Gtk.ApplicationWindow(application=self, title="倭瓜来袭！")
+        window.set_default_size(1120, 630)
+        window.set_icon_name(APP_ID)
+        session = (WebKit.NetworkSession.new_ephemeral() if self.testing
+                   else WebKit.NetworkSession.get_default())
+        view = WebKit.WebView(network_session=session)
+        view.set_size_request(640, 360)
+        window.set_child(view)
+        window.present()
+        view.load_uri((ROOT / "web/index.html").as_uri())
+        if self.testing:
+            script = (ROOT / "smoke.js").read_text(encoding="utf-8")
+
+            def check():
+                view.evaluate_javascript(script, -1, None, None, None, done)
+                return GLib.SOURCE_REMOVE
+
+            def done(view, result):
+                try:
+                    status = view.evaluate_javascript_finish(result).to_string()
+                except GLib.Error as error:
+                    status = str(error)
+                if status == "loading":
+                    GLib.timeout_add(400, check)
+                    return
+                self.passed = status == "ok"
+                print("WebKit check:", status)
+                self.quit()
+
+            GLib.timeout_add(400, check)
+            GLib.timeout_add_seconds(40, self.quit)
+
+
+test = sys.argv[1:] == ["--smoke-test"]
+game = Game(test)
+code = game.run([sys.argv[0]] if test else sys.argv)
+sys.exit(1 if test and not game.passed else code)

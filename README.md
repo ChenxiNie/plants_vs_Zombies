@@ -104,6 +104,26 @@ npm.cmd start
 
 在安装了 Xcode 命令行工具和 Node.js 的 Mac 上，运行 `desktop/macos/build.sh` 生成 DMG，再运行 `desktop/macos/check.sh` 挂载并验证安装包。
 
+### Linux
+
+下载 `SquashInvasion-linux-x86_64.flatpak`，用支持 Flatpak 的软件中心打开。也可以在下载目录执行以下命令。第一次安装可能需要从 Flathub 下载 GNOME 51 运行时，安装后可以离线游玩。游戏本身尚未提交到 Flathub。
+
+```sh
+flatpak install --user ./SquashInvasion-linux-x86_64.flatpak
+flatpak run io.github.chenxinie.plants_vs_Zombies
+```
+
+如需自己打包，请准备 Node.js、Flatpak、flatpak-builder、ImageMagick、desktop-file-utils 和 appstream。在已配置 Flathub 软件源的电脑上运行以下命令。
+
+```sh
+flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51
+desktop/flatpak/build.sh
+```
+
+生成的安装包位于 `dist/`。安装后可运行 `flatpak run io.github.chenxinie.plants_vs_Zombies --smoke-test`，测试会使用临时存档。打包清单读取本地构建目录，仅用于制作独立安装包。
+
 ## 许可证
 
 代码和原创美术素材均采用 [MIT 许可证](LICENSE)。第三方名称和商标归各自权利人所有。
+
+Linux 包含 Noto Sans CJK SC Bold 的游戏用字子集，遵循 [SIL Open Font License 1.1](desktop/flatpak/OFL.txt)。如更改了中文文案，可在装有 fonts-noto-cjk 和 FontTools 的系统上运行 `desktop/flatpak/subset.sh` 更新字形。

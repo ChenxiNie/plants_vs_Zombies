@@ -2,8 +2,8 @@
 :root{--ink:#49230e;--gold:#ffdf75}
 body{margin:0;min-height:100dvh;background:#20391c;overflow:hidden;display:grid;place-items:center;user-select:none;font:900 20em/1.2 "Noto Sans CJK SC","Microsoft Yahei",sans-serif;color:var(--ink)}
 button{cursor:pointer;color:inherit;font:inherit;border:0;padding:0;background:transparent;transition:filter .13s,transform .13s;display:flex;align-items:center;justify-content:center;position:relative}
-button:focus-visible{outline:3em solid #fff;outline-offset:3em}
-button:active{transform:translateY(2em)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:active{transform:translateY(2px)}
 button:hover{filter:brightness(1.09)}
 button svg{width:32em;fill:currentColor}
 [hidden]{display:none!important}

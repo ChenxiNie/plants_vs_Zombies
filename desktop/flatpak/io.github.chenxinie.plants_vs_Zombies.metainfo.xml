@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.chenxinie.plants_vs_Zombies</id>
+  <name>Squash Invasion</name>
+  <name xml:lang="zh-CN">倭瓜来袭！</name>
+  <summary>Defend your garden against waves of squash</summary>
+  <summary xml:lang="zh-CN">布置植物防线，守住小院</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.chenxinie"><name>Chenxi Nie</name></developer>
+  <description>
+    <p>Play 20 offline tower defense levels in Chinese. Grow nectar flowers, slow down enemies with ice and defend five lanes against dancing squash and giants.</p>
+    <p xml:lang="zh-CN">在小院、夜色、泳池、屋顶和雪地里守住五条防线。收集花蜜，用冰晶花减速，击退舞蹈倭瓜和背着小倭瓜的巨人。全部 20 关均可离线游玩。</p>
+  </description>
+  <launchable type="desktop-id">io.github.chenxinie.plants_vs_Zombies.desktop</launchable>
+  <url type="homepage">https://github.com/ChenxiNie/plants_vs_Zombies</url>
+  <url type="bugtracker">https://github.com/ChenxiNie/plants_vs_Zombies/issues</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">moderate</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="1.0.0" date="2026-12-24"/>
+  </releases>
+</component>

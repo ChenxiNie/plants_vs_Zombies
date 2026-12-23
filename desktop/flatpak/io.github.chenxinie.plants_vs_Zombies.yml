@@ -1,0 +1,26 @@
+app-id: io.github.chenxinie.plants_vs_Zombies
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: squash-invasion
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+modules:
+  - name: squash-invasion
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 squash-invasion /app/bin/squash-invasion
+      - install -Dm644 "$FLATPAK_ID.desktop" -t /app/share/applications
+      - install -Dm644 "$FLATPAK_ID.metainfo.xml" -t /app/share/metainfo
+      - install -Dm644 icon.png "/app/share/icons/hicolor/512x512/apps/$FLATPAK_ID.png"
+      - install -Dm644 LICENSE OFL.txt -t "/app/share/licenses/$FLATPAK_ID"
+      - install -Dm644 GardenSC.otf -t /app/share/fonts
+      - install -Dm644 smoke.js -t /app/share/squash-invasion
+      - cp -R web /app/share/squash-invasion/
+    sources:
+      - type: dir
+        path: ../../dist/flatpak-src

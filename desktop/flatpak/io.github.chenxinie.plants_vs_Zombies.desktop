@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Squash Invasion
+Name[zh_CN]=倭瓜来袭！
+Comment=Defend your garden in 20 offline tower defense levels
+Comment[zh_CN]=在 20 个离线塔防关卡中守住小院
+Exec=squash-invasion
+Icon=io.github.chenxinie.plants_vs_Zombies
+Categories=Game;StrategyGame;
+Terminal=false
