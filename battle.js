@@ -13,7 +13,7 @@ export const plants = [
   {name:'爆爆莓', cost:150, hp:140, cd:14, info:'短暂蓄力后炸伤周围九格的敌人'}
 ]
 export const enemies = [
-  {name:'倭瓜头',info:'步子慢，一株萝卜就能应付落单的它。',hp:120, speed:.19, bite:36},
+  {name:'水饺瓜',info:'顶着一字水饺走得慢，落单时一株萝卜就能对付。',hp:120, speed:.19, bite:36},
   {name:'快跑瓜',info:'冲刺速度快，遇到刺栗卫士只能停下。',hp:145, speed:.405, bite:32},
   {name:'锅盔瓜',info:'身披重甲，需要多株萝卜集火。',hp:420, speed:.204, bite:48},
   {name:'瓜王',info:'血厚且咬合力强，用冰晶花争取时间。',hp:1600, speed:.161, bite:88},

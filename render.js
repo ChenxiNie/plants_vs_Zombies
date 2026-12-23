@@ -1,6 +1,6 @@
 import {W,H,L,T,C,R,X,Y,paintBoard,animateBoard,weather} from './scenery.js'
 import {prepareZombies,drawZombie,pose,heights,parts} from './zombies.js'
-export {enemyIcon} from './zombies.js'
+export {enemyIcon,mascot} from './zombies.js'
 import {plants,enemies,DEFEAT_DURATION} from './battle.js'
 const images=['plants','squash'].map(name=>{
   const img=new Image()
@@ -13,7 +13,6 @@ const cuts=[
  [26,30,456,450],[517,0,470,478],[1038,14,488,482],
  [10,519,455,491],[531,512,448,499],[1067,528,436,484],
  [4,6,475,718],[516,7,549,717],[1066,4,517,720],[1606,0,566,724],
- [28,5,450,460]
 ]
 export function icon(id,canvas=document.createElement('canvas')){
   const [x,y,w,h]=cuts[id]

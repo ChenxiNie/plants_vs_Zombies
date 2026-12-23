@@ -1,7 +1,7 @@
 import {showMap} from './campaign.js'
 import {chapters} from './scenery.js'
 import {Battle,plants,levels,enemies,roster} from './battle.js'
-import {render,icon,cell,effect,enemyIcon} from './render.js'
+import {render,icon,cell,effect,enemyIcon,mascot} from './render.js'
 
 const $=s=>document.querySelector(s)
 const field=$('#field'),dialog=$('#dialog'),sheet=$('#sheet')
@@ -137,7 +137,7 @@ function tooltip(el,text){
   el.addEventListener('pointerleave',tooltipOff)
   el.addEventListener('click',tooltipOff)
 }
-icon(10,$('#mascot'))
+mascot($('#mascot'))
 for(const [i,p] of plants.entries()){
   const b=document.createElement('button')
   b.className='card'

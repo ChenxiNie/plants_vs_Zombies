@@ -62,7 +62,68 @@ function gradient(g,y,h,...colors){
   colors.forEach((c,i)=>fill.addColorStop(i/(colors.length-1),c))
   return fill
 }
+// The dumpling and the knot travel with the head, even when it flies off.
+function dumplingHat(g){
+  g.clearRect(116,0,85,32) // Hide the original stem beneath the dumpling.
+  const red=gradient(g,35,37,'#ff5532','#e71b16','#990e14')
+  // Two loose ends of the headscarf.
+  path(g,'M170 58 Q201 37 229 47 L217 57 L232 64 Q210 73 175 66Z',red)
+  path(g,'M178 57 Q214 67 220 99 L204 90 L199 104 Q192 78 173 72Z',red)
+  path(g,'M187 63 L211 55 M189 69 L204 82',null,'#ff9b47',3)
+  // A prawn tail peeking out of the pinched end.
+  path(g,'M143 37 Q177 10 193 23 Q203 2 225 6 Q224 18 210 24 Q226 24 231 36 Q213 47 196 36 Q183 34 174 49Z',gradient(g,5,39,'#ffad38','#f43c13','#bd2513'))
+  path(g,'M168 24 Q178 26 181 39 M186 22 L193 34',null,'#ffdda0',6)
+  // Straight seam, flour highlights and a gently browned base.
+  path(g,'M24 13 Q38 22 63 14 Q86 5 113 9 Q134 5 159 14 Q169 18 183 15 Q177 50 157 55 Q111 65 57 53 Q34 49 24 13Z',gradient(g,9,47,'#fffdf2','#ffe8ae','#da9142'))
+  path(g,'M32 22 Q51 30 72 19 Q93 11 109 16 Q128 11 152 21 Q165 26 177 22',null,'#d99d54',4)
+  path(g,'M36 19 Q51 25 72 15 Q92 8 109 12 Q129 8 151 16 Q166 22 179 18',null,'#fffdf6',5)
+  path(g,'M55 25 Q55 32 64 37 M73 20 L76 27 M149 20 Q149 27 143 31 M165 25 L159 33',null,'#dca564',3)
+  path(g,'M85 26 Q103 20 123 25',null,'#fffef1',7)
+  ellipse(g,135,28,5,3,'#fffef1')
+  path(g,'M63 47 Q118 24 178 47 L185 73 Q121 53 53 74Z',red)
+  path(g,'M65 53 L77 49 M60 66 L75 62 M158 49 L175 53 M158 62 L178 66',null,'#ffd262',3)
+  ellipse(g,184,59,12,13,'#ed271b',pen,4)
+  path(g,'M179 56 Q181 50 187 53',null,'#ff9661',4)
+  g.fillStyle='#fffae7'
+  g.font='900 24px "Noto Sans CJK SC",sans-serif'
+  g.textAlign='center'
+  g.fillText('喜家德',117,62)
+}
+
+function kitchenGear(g){
+  path(g,'M112 163 L145 159 L159 194 Q130 204 93 194Z',gradient(g,161,39,'#ff6c30','#d01d15','#89131c'),pen,4)
+  path(g,'M109 172 L144 171 M102 190 Q125 196 151 190',null,'#ffc45c',3)
+  path(g,'M115 177 H141 Q129 196 115 177Z','#fff2c9',pen,2)
+  // Angle the rolling pin through the open space beside the front fist.
+  g.save()
+  g.translate(56,153)
+  g.rotate(-.43)
+  path(g,'M-6 -62 V-80 Q0 -88 6 -80 V-62 M-6 -17 V-6 H6 V-17 M-6 10 V21 Q0 28 6 21 V10','#c77b32',pen,4)
+  path(g,'M-14 -62 Q0 -69 14 -62 V-15 Q0 -8 -14 -15Z',gradient(g,-64,51,'#ffcd76','#df8c37','#ab5815'))
+  path(g,'M-7 -56 V-22',null,'#ffe89a',5)
+  path(g,'M7 -54 V-29',null,'#af5a1c',3)
+  g.restore()
+}
+
+const wisp=new Path2D('M0 0 C-14 -12 12 -17 1 -31')
+function steam(g,time){
+  g.save()
+  g.lineCap='round'
+  g.strokeStyle='#fffef1'
+  for(let i=0;i<3;i++){
+    const u=(time*.76+i/3)%1
+    g.save()
+    g.translate(78+i*33+5*Math.sin(tau*u),10-31*u)
+    g.globalAlpha*=.9*Math.sin(Math.PI*u)
+    g.lineWidth=7-3*u
+    g.stroke(wisp)
+    g.restore()
+  }
+  g.restore()
+}
+
 function gear(g,t){
+  if(t===0)dumplingHat(g)
   if(t===GIANT){
     // Riveted iron brow and a pair of curved ivory horns.
     for(const side of [0,1]){
@@ -228,6 +289,9 @@ export function prepareZombies(cuts,sprites){
     const body=layer(line+' V'+(y+h)+' H'+x+' Z')
     const {boots,hips,hem,soles}=rigs[i]
     const torso=layer(line+' V'+(y+h)+' H'+x+' Z '+hem+' V'+(y+h)+' H'+x+' Z')
+    if(t===0){
+      for(const canvas of [body,torso])kitchenGear(canvas.getContext('2d'))
+    }
     const feet=boots.map(([a,b,path],side)=>{
       // Level the toes in the source art. The runner's trailing sneaker
       // needs a bigger turn because it was painted in mid-kick.
@@ -238,6 +302,11 @@ export function prepareZombies(cuts,sprites){
     })
     parts[t]={head,body,torso,feet,hips}
   }
+}
+
+export function mascot(canvas){
+  canvas.width=canvas.height=240
+  canvas.getContext('2d').drawImage(parts[0].head,13,0,227,164,0,33,240,174)
 }
 
 export function enemyIcon(t,canvas=surface()){
@@ -360,6 +429,10 @@ export function drawZombie(g,z,x,y,aspect,clock,ready,water){
   g.drawImage(rig.torso,-120,-240)
   g.rotate(angle*.3)
   g.drawImage(rig.head,-120,-240)
+  if(z.t===0){
+    g.translate(-120,-240)
+    steam(g,clock+z.walk*.1)
+  }
   if(z.t===4){
     g.translate(-120,-240)
     lantern(g,Math.sin(phase)*.31,angry)
