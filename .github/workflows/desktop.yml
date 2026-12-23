@@ -2,6 +2,7 @@ name: Desktop
 on:
   push:
     branches: [desktop-packaging]
+    paths-ignore: ["**/*.md", "desktop/macos/cross/**", "desktop/portable.sh", "desktop/flatpak/**"]
   workflow_dispatch:
 permissions:
   contents: read

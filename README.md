@@ -100,9 +100,15 @@ npm.cmd start
 
 ### macOS
 
-支持 macOS 13 及以上的 Apple 芯片和 Intel Mac。打开 `SquashInvasion-macOS-universal.dmg`，把「倭瓜来袭！」拖入 Applications，推出磁盘映像，从「应用程序」启动。这个版本使用 ad hoc 签名，尚无 Apple Developer ID 签名和公证。如遇首次打开提示，请先核对下载来源和 SHA-256，再参阅 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
+DMG 面向 macOS 13 及以上的 Apple 芯片和 Intel Mac。打开 `SquashInvasion-macOS-universal.dmg`，把窗口中的应用拖入 Applications，推出磁盘映像，从「应用程序」启动。这个版本使用 ad hoc 签名，尚无 Apple Developer ID 签名和公证。如遇首次打开提示，请先核对下载来源和 SHA-256，再参阅 [Apple 的应用安全说明](https://support.apple.com/zh-cn/102445)。
 
 在安装了 Xcode 命令行工具和 Node.js 的 Mac 上，运行 `desktop/macos/build.sh` 生成 DMG，再运行 `desktop/macos/check.sh` 挂载并验证安装包。
+
+Linux 上也可以运行 `desktop/macos/cross/build.sh`，用 Objective-C 启动器交叉编译通用 DMG。需要 Node.js、Zig 0.14.1、Python 3、ImageMagick、rcodesign 0.29.0、hfsprogs、7-Zip 和 [libdmg-hfsplus](https://github.com/planetbeing/libdmg-hfsplus/tree/7ac55ec64c96f7800d9818ce64c79670e7f02b67) 的 hfsplus、dmg 命令。脚本会检查文件系统和解包结果。交叉编译包中的应用名为 Squash Invasion，实际启动仍需在 Mac 上验证。
+
+### 免安装版
+
+完整解压 `SquashInvasion-offline.zip`，双击文件夹里的 `index.html`。请保留同目录下的样式表和 assets 文件夹。自己打包时，安装 Node.js、zip 和 unzip 后运行 `desktop/portable.sh`。
 
 ### Linux
 
