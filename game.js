@@ -1,5 +1,7 @@
-import {Battle,plants,levels} from './battle.js'
-import {render,icon,cell,effect} from './render.js'
+import {showMap} from './campaign.js'
+import {chapters} from './scenery.js'
+import {Battle,plants,levels,enemies} from './battle.js'
+import {render,icon,cell,effect,enemyIcon} from './render.js'
 
 const $=s=>document.querySelector(s)
 const field=$('#field'),dialog=$('#dialog'),sheet=$('#sheet')
@@ -36,20 +38,26 @@ function tone(freq,end,duration,volume=.05,delay=0,type='sine'){
   osc.stop(start+duration)
 }
 function jingle(notes){notes.forEach((f,i)=>tone(f,f,.35,.08,i*.12,'triangle'))}
-function notice(text){
+function notice(text,duration=2100){
   clearTimeout(noticeTimer)
   $('#notice').textContent=text
   $('#notice').style.opacity=text?1:0
-  noticeTimer=setTimeout(()=>$('#notice').style.opacity=0,1800)
+  noticeTimer=setTimeout(()=>$('#notice').style.opacity=0,duration)
 }
 function bounceSound(strength){
   tone(155,57,.13,.06*strength,0,'triangle')
+}
+function chapter(){
+  return chapters.find(c=>c.id===game.level.scene)
 }
 function event(name,p){
   effect(name,p,bounceSound)
   switch(name){
     case 'wave':
-      notice(p===game.level.waves.length?(game.index===2?'最后一波 · 瓜王驾到！':'最后一波！'):'第 '+p+' 波来袭！')
+      if(p===game.level.waves.length){
+        const kings=game.level.waves.at(-1).filter(([, ,t])=>t===3).length
+        notice(['最后一波！','最后一波 · 瓜王驾到！','最后一波 · 双王来袭！'][kings])
+      }else notice('第 '+p+' 波来袭！')
       jingle([294,392,494])
       break
     case 'fire':tone(420,130,.09,.021);break
@@ -77,15 +85,19 @@ function event(name,p){
 function reset(index){
   closeMenu()
   game=new Battle(index,event)
+  $('#stage').style.setProperty('--scene','url("'+chapter().image+'")')
+  $('#field').setAttribute('aria-label',chapter().name+'，五行八列。'+chapter().rule)
+  save('level',index)
   effect('reset')
   hover=selected=null
-  notice('')
+  notice(index===0?'':game.level.tip,4200)
   $('#level span').textContent='第 '+(index+1)+' 关 · '+game.level.name
   $('#ticks').innerHTML='<i></i>'.repeat(game.level.waves.length-1)
   refresh()
 }
 function start(){
   if(game.phase!=='ready'||dialog.open)return
+  notice('')
   game.phase='play'
   selected=null
   tooltipOff()
@@ -100,7 +112,8 @@ function select(t){
   }
   selected=t
   tone(530,710,.09)
-  notice('')
+  if(t!==5&&game.level.water.length)notice('水上含荷叶，共需 '+game.price(t,game.level.water[0])+' 花蜜')
+  else notice('')
   refresh()
 }
 function tooltipOff(){$('#tooltip').style.opacity=0}
@@ -131,7 +144,7 @@ const shovel=$('#shovel')
 icon(5,$('#shovel canvas'))
 shovel.onclick=()=>select(5)
 tooltip(shovel,()=>game.phase==='ready'?'铲除植物，退回全部花蜜 [6]':'铲除植物，不返还花蜜 [6]')
-tooltip($('#bank'),()=>'每 6 秒自动获得 25 花蜜')
+tooltip($('#bank'),()=>'每 '+game.level.income+' 秒自动获得 25 花蜜')
 function label(el,text){if(el.textContent!==text)el.textContent=text}
 function refresh(){
   const ready=game.phase==='ready'
@@ -140,7 +153,7 @@ function refresh(){
   label($('#summary b'),game.kills+' / '+game.total)
   label($('#bank strong'),String(game.money))
   $('#bank strong').style.fontSize=game.money>999?'29em':'35em'
-  $('#bank i').style.width=(1-game.sun/6)*100+'%'
+  $('#bank i').style.width=(1-game.sun/game.level.income)*100+'%'
   label($('#progress span'),'第 '+(game.wave+1)+' / '+game.level.waves.length+' 波')
   $('#fill').style.width=(game.kills/game.total*100)+'%'
   cards.forEach((b,i)=>{
@@ -161,6 +174,9 @@ field.onclick=e=>{
   if(dialog.open)return
   if(!square){selected=null;refresh();return}
   if(selected===null)return notice('先选下方的植物，再点击空地种植')
+  if(game.blocked(square.r,square.c))return notice('烟囱挡住了这里，试试旁边的空地')
+  const cost=game.price(selected,square.r)
+  if(cost>game.money)return notice('铺荷叶需要额外 25 花蜜，还差 '+(cost-game.money))
   if(game.place(selected,square.r,square.c)){
     selected=null
     notice('')
@@ -192,15 +208,33 @@ function openMenu(kind){
   menu=kind
   tooltipOff()
   hover=null
+  dialog.classList.toggle('map',kind==='levels')
+  if(kind==='levels'){
+    showMap(sheet,game,i=>saved('win'+i)==='1',reset,back)
+    if(!dialog.open)dialog.showModal()
+    dialog.scrollTop=0
+    return
+  }
   const states={
-    help:['怎么玩？','选植物，再点空地种下。守住左边的小屋！<br>每 6 秒自动收集 25 花蜜，开战前铲除全额返还。'],
+    help:['怎么玩？','选植物，再点空地种下。开战前铲除全额返还。<br>'+chapter().rule],
+    guide:['本关敌人',game.level.tip],
     pause:['休息一下','第 '+(game.index+1)+' 关 · '+game.level.name+'　'+(game.phase==='ready'?'布阵中':'第 '+(game.wave+1)+' 波')],
-    levels:['选择关卡',game.phase==='play'?'切换关卡会重新布阵':''],
-    won:[game.index===2?'瓜王败退！':'小院守住了！','成功击退 '+game.kills+' 只倭瓜头僵尸'],
-    lost:['小院失守了','倭瓜头闯进了小屋！试试在前排放刺栗卫士。']
+    won:[game.index===levels.length-1?'双王败退！':'第 '+(game.index+1)+' 关胜利！','成功击退 '+game.kills+' 只倭瓜头僵尸'],
+    lost:['防线失守了',game.level.tip]
   }
   const [title,desc]=states[kind]
   sheet.innerHTML='<h2>'+title+'</h2>'+(desc?'<p>'+desc+'</p>':'')
+  dialog.scrollTop=0
+  if(kind==='guide'){
+    const roster=new Set(game.level.waves.flat().map(([, ,t])=>t))
+    for(const t of roster){
+      const row=document.createElement('div')
+      row.className='line'
+      row.innerHTML='<strong>'+enemies[t].name+'</strong><span>'+enemies[t].info+'</span>'
+      row.prepend(enemyIcon(t))
+      sheet.append(row)
+    }
+  }
   if(kind==='help'){
     plants.forEach((p,i)=>{
       const row=document.createElement('div')
@@ -209,17 +243,7 @@ function openMenu(kind){
       row.prepend(icon(i))
       sheet.append(row)
     })
-    sheet.insertAdjacentHTML('beforeend','<p>数字 1–5 选植物，6 选铲子，右键取消<br>空格开始或暂停，点击倍速按钮可加速</p>')
-  }
-  if(kind==='levels'){
-    levels.forEach((level,i)=>{
-      const b=document.createElement('button')
-      b.className='level-option'+(game.index===i?' current':'')
-      b.innerHTML='<span>第 '+(i+1)+' 关 · '+level.name+'</span><small>'+(saved('win'+i)?'已通关':level.waves.length+' 波')+'</small>'
-      b.prepend(icon([6,7,9][i]))
-      b.onclick=()=>reset(i)
-      sheet.append(b)
-    })
+    sheet.insertAdjacentHTML('beforeend','<p>每 '+game.level.income+' 秒获得 25 花蜜，点击顶部关卡名选关<br>数字 1–5 选植物，6 选铲子，右键取消<br>空格开始或暂停，点击倍速按钮可加速</p>')
   }
   const buttons=document.createElement('div')
   buttons.className='buttons'
@@ -232,11 +256,13 @@ function openMenu(kind){
   }
   if(kind==='pause'||kind==='won'||kind==='lost'){
     add('选择关卡',()=>openMenu('levels'),'secondary')
-    add('重新开始',()=>reset(game.index),kind==='lost'||kind==='won'&&game.index===2?'action':'secondary')
+    add('重新开始',()=>reset(game.index),kind==='lost'||kind==='won'&&game.index===levels.length-1?'action':'secondary')
   }
-  if(kind==='won'&&game.index<2)add('下一关',()=>reset(game.index+1))
+  if(kind==='won'&&game.index+1<levels.length)add('下一关',()=>reset(game.index+1))
+  if(kind==='help')add('本关敌人',()=>openMenu('guide'),'secondary')
+  if(kind==='guide')add('玩法说明',()=>openMenu('help'),'secondary')
   if(kind==='pause')add('继续游戏',closeMenu)
-  if(kind==='levels'||kind==='help')add(kind==='help'?'知道了':'返回',back)
+  if(kind==='help'||kind==='guide')add(kind==='help'?'知道了':'返回',back)
   sheet.append(buttons)
   if(!dialog.open)dialog.showModal()
 }
@@ -265,7 +291,8 @@ document.onkeydown=e=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&game.phase==='play'&&!dialog.open)openMenu('pause')
 })
-reset(0)
+const lastLevel=Number(saved('level'))
+reset(levels[lastLevel]?lastLevel:0)
 let last=performance.now(),nextUpdate=0
 function frame(now){
   const dt=Math.max(0,Math.min((now-last)/1000,.15))*speed

@@ -1,7 +1,10 @@
+import {W,H,L,T,C,R,X,Y,paintBoard,animateBoard,weather} from './scenery.js'
+import {prepareZombies,drawZombie,pose,heights,parts} from './zombies.js'
+export {enemyIcon} from './zombies.js'
 import {plants,enemies,DEFEAT_DURATION} from './battle.js'
 const images=['plants','squash'].map(name=>{
   const img=new Image()
-  img.src='assets/'+name+'.png'
+  img.src='assets/'+name+'.webp'
   return img
 })
 await Promise.all(images.map(img=>img.decode()))
@@ -22,37 +25,11 @@ export function icon(id,canvas=document.createElement('canvas')){
   return canvas
 }
 const sprites=cuts.map((_,i)=>icon(i))
-// Trace the collars in atlas coordinates so the hands, sleeves and cape
-// stay attached to the body while the head keeps its hat and stem.
-const collars=[
-  'M4 424 L70 426 Q109 449 143 446 Q199 463 226 456 Q235 439 289 449 Q300 476 310 463 L479 476',
-  'M516 423 L586 430 Q609 448 641 446 Q702 465 750 455 L797 439 Q807 473 816 462 L1065 473',
-  'M1066 414 L1128 423 Q1162 440 1185 439 L1238 452 Q1253 440 1313 442 Q1350 412 1388 420 L1430 448 L1583 462',
-  'M1606 415 L1670 425 Q1720 448 1742 448 L1806 461 Q1829 445 1873 450 Q1930 401 2000 438 L2172 452'
-]
-const parts=collars.map((line,i)=>{
-  const [x,y,w,h]=cuts[6+i]
-  function layer(edge){
-    const canvas=document.createElement('canvas')
-    canvas.width=canvas.height=240
-    const g=canvas.getContext('2d')
-    g.save()
-    g.scale(240/h,240/h)
-    g.translate((h-w)/2-x,-y)
-    g.clip(new Path2D(line+' V'+edge+' H'+x+' Z'))
-    g.resetTransform()
-    g.drawImage(sprites[6+i],0,0)
-    g.restore()
-    return canvas
-  }
-  return {head:layer(y),body:layer(y+h)}
-})
-const W=1440,H=810,L=214,T=132,C=123,R=101
+prepareZombies(cuts,sprites)
 const field=document.querySelector('#field')
 const ctx=field.getContext('2d')
 const turf=document.createElement('canvas')
 let size=1,aspect=1
-const X=x=>L+x*C, Y=r=>T+(r+.5)*R
 const tau=Math.PI*2
 function oval(g,x,y,w,h,color,angle=0){
   g.fillStyle=color
@@ -66,43 +43,7 @@ function rect(g,x,y,w,h,r,color){
   g.roundRect(x,y,w,h,r)
   g.fill()
 }
-function lawn(){
-  const g=turf.getContext('2d')
-  g.scale(size,size)
-  let seed=45
-  const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  rect(g,L-6,T-6,8*C+12,5*R+17,21,'#5c890e70')
-  rect(g,L-4,T-5,8*C+8,5*R+10,20,'#d7f870')
-  rect(g,L-2,T-3,8*C+4,5*R+6,18,'#659f23')
-  g.clip()
-  for(let r=0;r<5;r++)for(let c=0;c<8;c++){
-    const x=X(c),y=T+r*R
-    const grad=g.createLinearGradient(x,y,x+12,y+R)
-    const alt=(r+c)%2
-    grad.addColorStop(0,alt?'#a1d849':'#b2e654')
-    grad.addColorStop(1,alt?'#94cc3d':'#a9dc48')
-    rect(g,x,y,C,R,0,grad)
-    rect(g,x+.75,y+.75,C-1.5,R-1.5,4,'#ffffac15')
-    g.lineWidth=1.6
-    g.strokeStyle='#5e9c272e'
-    g.stroke()
-    for(let i=0;i<80;i++){
-      oval(g,x+rand()*C,y+rand()*R,1+rand()*4,rand()*1.8,i%2?'#508a0f0d':'#ffffa720',-.3)
-    }
-    for(let i=0;i<3;i++){
-      const a=x+11+rand()*(C-22),b=y+10+rand()*(R-20)
-      for(let j=-1;j<2;j++) {
-        const h=1.8+rand()*3
-        oval(g,a+j*3,b,1.3,h,i===0?'#5caa2c8a':'#d7f46eae',j*.65)
-      }
-    }
-    if(rand()<.24){
-      const a=x+18+rand()*(C-36),b=y+15+rand()*(R-30)
-      for(let k=0;k<5;k++)oval(g,a+Math.cos(k*tau/5)*3,b+Math.sin(k*tau/5)*3,2.4,2.4,'#fffadaec')
-      oval(g,a,b,2.25,2.25,'#ffc125')
-    }
-  }
-}
+let paintedLevel
 function resize(){
   aspect=field.clientWidth*H/(field.clientHeight*W)
   size=Math.max(1.25,Math.min(2,field.clientWidth*devicePixelRatio*1.35/W))
@@ -110,7 +51,7 @@ function resize(){
   field.height=turf.height=H*size
   ctx.setTransform(size,0,0,size,0,0)
   ctx.imageSmoothingQuality="high"
-  lawn()
+  paintedLevel=null
 }
 resize()
 new ResizeObserver(resize).observe(field)
@@ -121,17 +62,12 @@ export function cell(e){
   return r>=0&&r<5&&c>=0&&c<8?{r,c}:null
 }
 const fx=[]
-const heights=[111,106,120,145]
-function pose(z,ready=false){
-  const sway=Math.sin(z.eating?z.bite*tau:z.walk+(ready?clock*2.7:0))
-  return {angle:sway*.066-(z.eating?.14:0),lift:Math.abs(sway)*(ready?2.4:5)}
-}
 export function effect(name,p,onBounce){
   if(name==='reset'){fx.length=0;return}
   if(!['plant','dig','kill','hit','boom','nectar'].includes(name))return
   const x=X(p.x),y=Y(p.r)
   if(name==='kill'){
-    fx.push({name,x,y:y+42,age:0,life:DEFEAT_DURATION,type:p.t,...pose(p),onBounce})
+    fx.push({name,x,y:y+42,age:0,life:DEFEAT_DURATION,type:p.t,...pose(p,clock),onBounce})
   }
   if(name==='nectar')fx.push({name,x,y:y-30,age:0,life:1.3})
   else{
@@ -215,11 +151,20 @@ function defeat(f,dt){
 let clock=0
 export function render(game,selected,hover,dt){
   clock+=dt
+  if(paintedLevel!==game.level){
+    const g=turf.getContext('2d')
+    g.setTransform(size,0,0,size,0,0)
+    g.clearRect(0,0,W,H)
+    paintBoard(g,game.level)
+    paintedLevel=game.level
+  }
   ctx.clearRect(0,0,W,H)
   ctx.drawImage(turf,0,0,W,H)
+  animateBoard(ctx,game,clock)
   if(hover && selected!==null){
     const {c,r}=hover
-    const ok=!!game.at(r,c)===(selected===5)
+    const price=game.price(selected,r)
+    const ok=!game.blocked(r,c)&&game.money>=price&&!!game.at(r,c)===(selected===5)
     rect(ctx,X(c)+2,T+r*R+2,C-4,R-4,9,ok?'#fff9949c':'#f54e364f')
     ctx.lineWidth=3
     ctx.strokeStyle=ok?'#fffbc9':'#ff6435'
@@ -228,6 +173,15 @@ export function render(game,selected,hover,dt){
       ctx.globalAlpha=.6
       sprite(selected,X(c+.5),Y(r)+38,83)
       ctx.globalAlpha=1
+    }
+    if(selected!==5&&game.level.water.includes(r)){
+      rect(ctx,X(c+.5)-37,Y(r)+20,74,28,12,ok?'#0c555c':'#8d291b')
+      ctx.save()
+      ctx.fillStyle='#fff8ce'
+      ctx.font='900 17px sans-serif'
+      ctx.textAlign='center'
+      ctx.fillText(price+' 蜜',X(c+.5),Y(r)+40)
+      ctx.restore()
     }
   }
   for(let r=0;r<5;r++){
@@ -242,11 +196,8 @@ export function render(game,selected,hover,dt){
     for(const z of game.foes){
       if(z.r!==r)continue
       const x=X(z.x),y=Y(r)+42,h=heights[z.t]
-      const {angle,lift}=pose(z,game.phase==='ready')
-      oval(ctx,x,y-3,h*.34,9,'#432a0e44')
-      if(z.slow>0)oval(ctx,x,y-4,42,10,'#9bffffbd')
-      sprite(6+z.t,x,y-lift,h,angle,z.flash)
-      health(x,y-h-10,z.hp/enemies[z.t].hp,z.slow>0?'#92edff':'#ff6947')
+      const lift=drawZombie(ctx,z,x,y,aspect,clock,game.phase==='ready',game.level.water?.includes(r))
+      health(x,y-h-10-lift,z.hp/enemies[z.t].hp,z.slow>0?'#92edff':'#ff6947')
     }
   }
   for(const s of game.shots){
@@ -283,8 +234,5 @@ export function render(game,selected,hover,dt){
     }
     ctx.globalAlpha=1
   }
-  for(let i=0;i<23;i++){
-    const x=(i*167+clock*13)%W,y=(i*275+12*Math.sin(clock+i)+H-clock*8%H)%H
-    oval(ctx,x,y,2,2,'rgba(255,255,190,'+(.35+.3*Math.sin(clock+i))+')')
-  }
+  weather(ctx,game.level.scene,clock)
 }

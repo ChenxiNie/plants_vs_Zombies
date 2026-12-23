@@ -7,7 +7,7 @@ button:active{transform:translateY(2em)}
 button:hover{filter:brightness(1.09)}
 button svg{width:32em;fill:currentColor}
 [hidden]{display:none!important}
-#stage{width:min(100vw,211dvh);height:min(100dvh,75vw);position:relative;overflow:hidden;isolation:isolate;background:#9bd744 url(assets/farm.png) center/100% 100%;font-size:min(.069444vw,.123457dvh);box-shadow:0 0 100em #101c13}
+#stage{width:min(100vw,211dvh);height:min(100dvh,75vw);position:relative;overflow:hidden;isolation:isolate;background:#9bd744 var(--scene,url(assets/farm.webp)) center/100% 100%;font-size:min(.069444vw,.123457dvh);box-shadow:0 0 100em #101c13}
 #field{position:absolute;width:100%;height:100%;touch-action:none}
 header{height:13%;position:absolute;inset:0 2.45% auto;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 header>*{pointer-events:auto}
@@ -22,6 +22,7 @@ h1 b{font:1000 italic 65em/1 Arial;transform:rotate(10deg);margin-left:.06em}
 #status{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12em;padding:8em 17em 10em 10em;border-radius:22em;height:69em;white-space:nowrap}
 #level{gap:.42em;font-size:21em;height:2em;padding:0 .55em;background:#6c3516;box-shadow:inset 0 .11em .15em #391604,0 .08em #ffa950;border-radius:.52em;color:#fff4c0;text-shadow:0 .1em #482000}
 #level svg{width:1.28em}
+#level small{font-size:.76em;color:var(--gold);padding-left:.6em;border-left:1px solid #d2854a}
 #level i{border:.3em solid transparent;border-top:.36em solid #ffdc80;margin-top:.37em}
 #progress{display:flex;align-items:center;gap:12em}
 #progress span{font-size:19em;text-shadow:0 .06em #ffcb73}
@@ -76,11 +77,6 @@ p{font-size:20em;line-height:1.6;margin:.5em 0;font-weight:700}
 .line canvas{width:54em;height:54em}
 .line strong{font-size:21em;min-width:3.2em}
 .line span{font-size:18em;font-weight:700}
-.level-option{width:100%;gap:16em;justify-content:start;padding:9em 20em;margin:14em auto;border:3em solid #743d11;border-radius:16em;background:#ffc363;box-shadow:0 3em #944611}
-.level-option.current{background:#c9e969}
-.level-option canvas{width:55em;height:72em}
-.level-option span{font-size:24em}
-.level-option small{margin-left:auto;font-size:18em}
 @media(max-aspect-ratio:4/3){
  #stage{height:min(100dvh,118vw);background-repeat:no-repeat}
  #deck{font-size:1.28em}
@@ -93,7 +89,7 @@ p{font-size:20em;line-height:1.6;margin:.5em 0;font-weight:700}
 @media(max-aspect-ratio:9/10){
  body{background:#154124}
  #stage{height:min(100dvh,196vw);background-size:115% min(92vw,58%);background-position:49% 39%;background-color:#224d21}
- #stage:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a2c20bb,#48723144),url(assets/farm.png) center/cover;filter:blur(8px);mask-image:linear-gradient(black 15%,transparent 23% 60%,black 70%)}
+ #stage:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0a2c20bb,#48723144),var(--scene,url(assets/farm.webp)) center/cover;filter:blur(8px);mask-image:linear-gradient(black 15%,transparent 23% 60%,black 70%)}
  header{flex-wrap:wrap;align-content:space-evenly;inset:0 4% auto;height:20%;font-size:min(.128vw,.095dvh)}
  #status{position:relative;order:3;left:auto;transform:none;width:100%}
  #field{top:39%;transform:translateY(-39%);width:119%;left:-8.5%;height:min(88vw,55%)}
@@ -101,4 +97,48 @@ p{font-size:20em;line-height:1.6;margin:.5em 0;font-weight:700}
  #cards{order:-1;width:100%;justify-content:space-between}
  #notice{top:22%;font-size:45em}
  dialog{font-size:2.1em}
+}
+
+/* Chapter map */
+dialog.map{font-size:min(.084vw,.125dvh);max-height:97dvh}
+.map #sheet{padding:18em 24em 12em;width:1030em;max-width:90vw}
+.map-header{display:flex;align-items:center;gap:21em;margin-bottom:15em;padding:0 4em}
+.map-header h2{margin:0;letter-spacing:.03em}
+.map-header span{font-size:19em;color:#7e4219;display:flex;align-items:center;gap:.45em}
+.map-header b{background:#713513;color:#ffefb3;padding:.2em .7em;border-radius:1em;font-family:Arial,sans-serif}
+.map-header .round{margin-left:auto;height:45em;width:45em;border-width:3em}
+.map-header svg{width:24em}
+.map-row{display:grid;grid-template-columns:220em repeat(4,1fr);align-items:center;padding:9em 13em 11em 0;gap:10em;margin:10em 0;border:3em solid #582b12;border-radius:18em;box-shadow:0 3em #8f4d24,inset 0 2em 3em #fff7db7a;background:linear-gradient(to right,#301a0800 0%,#301a0833 12%,#301a0822 38%,#301a081a),var(--landscape) left 54% / 100% auto}
+.map-label{display:flex;flex-direction:column;align-items:flex-start;padding-left:89em;gap:5em;color:#fff4b1;filter:drop-shadow(0 2em #3d1c09);white-space:nowrap}
+.map-label small,.map-label strong{paint-order:stroke fill;-webkit-text-stroke:.23em #42200d}
+.map-label small{font-size:17em}
+.map-label strong{font-size:26em;color:white}
+.level-option{height:82em;padding:2em 12em 5em 3em;justify-content:space-evenly;border:3em solid #633116;border-radius:13em;box-shadow:inset 0 3em #fff9db,inset 0 -4em #e49940,0 3em #58230d;background:linear-gradient(#fff4c9,#ffdc90)}
+.level-option[aria-current]{background:linear-gradient(#ecff92,#a4df48);box-shadow:inset 0 3em #faffb8,inset 0 -4em #68a632,0 3em #502709}
+.level-option canvas{width:69em;height:69em}
+.level-option div{display:flex;flex-direction:column;align-items:start;gap:3em}
+.level-option b{font:1000 23em/1.1 Arial,sans-serif;color:#9b4515}
+.level-option span{font-size:18em;white-space:nowrap}
+.level-option i{position:absolute;top:-.35em;right:-.31em;font:900 19em/1.35 Arial,sans-serif;border-radius:50%;width:1.55em;height:1.55em;color:white;background:#579b1f;border:.13em solid #3b5810;box-shadow:0 1px 2px #3214}
+.map-note{font-size:17em;margin:.65em 0 0;color:#7b421b}
+#notice{max-width:90%;white-space:normal;text-align:center;width:max-content}
+@media(hover:hover){
+ .level-option:hover{transform:translateY(-3em);filter:brightness(1.05)}
+}
+@media(max-aspect-ratio:1/1){
+ dialog.map{font-size:min(.155vw,.139dvh);width:96vw}
+ .map #sheet{min-width:0;max-width:none;width:100%;padding:17em 13em 14em}
+ .map-header{margin-bottom:20em}
+ .map-header .round{width:54em;height:54em}
+ .map-header span{font-size:23em}
+ .map-row{grid-template-columns:repeat(4,1fr);background-position:0 17%;gap:8em;padding:9em 10em 12em;border-radius:20em;margin:12em 0}
+ .map-label{grid-column:span 4;flex-direction:row;align-items:center;padding:0 0 3em 10em;gap:14em}
+ .map-label small{font-size:20em}
+ .map-label strong{font-size:24em}
+ .level-option{height:100em;padding:0 0 6em;display:flex;flex-direction:column;justify-content:end;align-items:center}
+ .level-option canvas{width:59em;height:59em}
+ .level-option div{display:contents}
+ .level-option b{font-size:20em;position:absolute;top:.28em;left:.32em}
+ .level-option span{font-size:21em}
+ .map-note{font-size:21em}
 }

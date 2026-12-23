@@ -1,7 +1,8 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
-const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',svg:'image/svg+xml',png:'image/png'}
-const files=new Set(['index.html','game.js','style.css','battle.js','render.js','assets/honey.svg','assets/plants.png','assets/farm.png','assets/squash.png'])
+const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',svg:'image/svg+xml',png:'image/png',webp:'image/webp'}
+const files=new Set(['index.html','game.js','style.css','battle.js','render.js','assets/honey.svg','assets/plants.png','assets/farm.png','assets/squash.png','scenery.js','levels.js','zombies.js','campaign.js',
+  ...['farm','plants','squash','night','pool','roof','snow'].map(scene=>'assets/'+scene+'.webp')])
 const port=Number(process.env.PORT||5173)
 createServer(async(req,res)=>{
   const path=req.url.split('?')[0].slice(1)||'index.html'

@@ -48,18 +48,50 @@ test('unprotected lanes cause defeat',()=>{
   assert.equal(game.phase,'lost')
 })
 
-levels.forEach(({name},index)=>test(name+' can be won with ordinary planting',()=>{
-  const game=new Battle(index)
-  const order=[2,1,3,4,0]
-  for(const row of order)game.place(1,row,1)
-  game.place(0,1,0)
-  game.phase='play'
-  for(let second=0;second<200&&game.phase==='play';second+=2){
-    for(const col of [1,2,3]){
-      for(const row of order)game.place(col===3?3:1,row,col)
+// Pick a single available purchase using only visible enemies and the board.
+// Cover every lane, invest in flowers, then reinforce the closest threats.
+function defend(game){
+  const fronts=[9,9,9,9,9]
+  for(const z of game.foes)fronts[z.r]=Math.min(fronts[z.r],z.x)
+  const rows=[2,1,3,0,4].sort((a,b)=>fronts[a]-fronts[b])
+  const lineup=r=>game.units.filter(p=>p.r===r)
+  function plant(t,r,cols){
+    if(game.cooldowns[t]>0 || game.money<game.price(t,r))return false
+    const c=cols.find(c=>!game.blocked(r,c) && !game.at(r,c))
+    return c!==undefined && game.place(t,r,c)
+  }
+  for(const r of rows){
+    if(!lineup(r).some(p=>p.t===1))return plant(1,r,[1,2,0,3])
+  }
+  for(const r of rows)if(plant(0,r,[0]))return true
+  for(const count of [2,3,4]){
+    const t=count===2 && game.level.scene!=='snow'?3:1
+    for(const r of rows){
+      const shooters=lineup(r).filter(p=>p.t===1 || p.t===3)
+      if(shooters.length<count && plant(t,r,[1,2,3,0,4]))return true
     }
+  }
+  return false
+}
+
+levels.forEach(({name,waves},index)=>test(name+' can be won with ordinary planting',()=>{
+  const game=new Battle(index)
+  while(defend(game)){ /* free placement time before the first wave */ }
+  game.phase='play'
+  for(let second=0;second<240 && game.phase==='play';second+=2){
     advance(game,2)
+    if(game.phase==='play')defend(game)
   }
   assert.equal(game.phase,'won')
-  assert.equal(game.kills,game.total)
+  assert.equal(game.kills,waves.flat().length)
+  assert.equal(game.wave,waves.length-1)
+  assert.equal(game.foes.length,0)
 }))
+
+test('the final battle requires more than one line of radishes',()=>{
+  const game=new Battle(levels.length-1)
+  for(let row=0;row<5;row++)game.place(1,row,1)
+  game.phase='play'
+  advance(game,240)
+  assert.equal(game.phase,'lost')
+})
