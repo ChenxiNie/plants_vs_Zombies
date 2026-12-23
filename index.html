@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#315021">
+  <title>倭瓜来袭！ · 小院保卫战</title>
+  <link rel="icon" href="assets/honey.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="field" aria-label="小院草地，五行八列。选择植物后点击空地种植。"></canvas>
+  <header>
+    <h1 aria-label="倭瓜来袭！"><canvas id="mascot"></canvas><span data-text="倭瓜">倭瓜</span><span data-text="来袭">来袭</span><b data-text="!">!</b></h1>
+    <div id="status" class="wood">
+      <button id="level" aria-label="选择关卡"><svg viewBox="0 0 32 32"><path d="M5 29V4" stroke="#ffe0a2" stroke-width="4" stroke-linecap="round"/><path d="M7 4C15 0 19 9 29 4L25 12L29 19C19 24 16 15 7 19Z" fill="#ff6539" stroke="#ffb544" stroke-width="1.5"/></svg><span></span><i></i></button>
+      <div id="progress"><span></span><div id="meter"><div id="fill"></div><div id="ticks"></div></div></div>
+    </div>
+    <nav>
+      <button class="round" id="help" aria-label="玩法说明" title="玩法说明">?</button>
+      <button class="round" id="sound" aria-label="音效" title="音效"></button>
+      <button class="round" id="speed" aria-label="切换速度" title="切换速度">1×</button>
+      <button class="round" id="pause" aria-label="暂停" title="暂停 (空格)"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="7.5" height="24" rx="2.5"/><rect x="18.5" y="4" width="7.5" height="24" rx="2.5"/></svg></button>
+    </nav>
+  </header>
+  <div id="notice" role="status"></div>
+  <div class="wood" id="deck">
+    <div id="bank" title="花蜜会自动收集"><img src="assets/honey.svg" alt="花蜜"><strong>250</strong><div><i></i></div></div>
+    <div id="cards"></div>
+    <button id="shovel" aria-label="铲子" class="tool"><canvas></canvas></button>
+    <button class="action" id="start"><svg viewBox="0 0 30 32"><path d="M4 5Q4 0 9 3L26 13Q30 16 26 19L9 29Q4 32 4 27Z"/></svg>开始战斗</button>
+    <div id="summary" hidden><span>已击退</span><b></b></div>
+    <div id="tooltip"></div>
+  </div>
+  <dialog id="dialog"><div id="sheet"></div></dialog>
+</main>
+<script type="module" src="game.js"></script>
+</body>
+</html>

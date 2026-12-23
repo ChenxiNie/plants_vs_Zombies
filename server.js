@@ -1,0 +1,13 @@
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css',svg:'image/svg+xml',png:'image/png'}
+const files=new Set(['index.html','game.js','style.css','battle.js','render.js','assets/honey.svg','assets/plants.png','assets/farm.png','assets/squash.png'])
+const port=Number(process.env.PORT||5173)
+createServer(async(req,res)=>{
+  const path=req.url.split('?')[0].slice(1)||'index.html'
+  if(!files.has(path)){res.writeHead(404).end();return}
+  try{
+    const body=await readFile(new URL(path,import.meta.url))
+    res.writeHead(200,{'Content-Type':types[path.split('.').pop()],'Cache-Control':'no-cache'}).end(body)
+  }catch{res.writeHead(500).end()}
+}).listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+port))
