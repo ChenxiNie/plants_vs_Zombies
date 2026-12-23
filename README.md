@@ -106,17 +106,17 @@ npm.cmd start
 
 ### Linux
 
-下载 `SquashInvasion-linux-x86_64.flatpak`，用支持 Flatpak 的软件中心打开。也可以在下载目录执行以下命令。第一次安装可能需要从 Flathub 下载 GNOME 51 运行时，安装后可以离线游玩。游戏本身尚未提交到 Flathub。
+下载 `SquashInvasion-linux-x86_64.flatpak`，用支持 Flatpak 的软件中心打开。也可以在下载目录执行以下命令。第一次安装可能需要从 Flathub 下载 GNOME 50 运行时，安装后可以离线游玩。游戏本身尚未提交到 Flathub。
 
 ```sh
 flatpak install --user ./SquashInvasion-linux-x86_64.flatpak
 flatpak run io.github.chenxinie.plants_vs_Zombies
 ```
 
-如需自己打包，请准备 Node.js、Flatpak、flatpak-builder、ImageMagick、desktop-file-utils 和 appstream。在已配置 Flathub 软件源的电脑上运行以下命令。
+如需自己打包，请准备 Node.js、Flatpak、flatpak-builder、ImageMagick、desktop-file-utils、appstream 和 appstream-compose。在已配置 Flathub 软件源的电脑上运行以下命令。
 
 ```sh
-flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51
+flatpak install flathub org.gnome.Platform//50
 desktop/flatpak/build.sh
 ```
 

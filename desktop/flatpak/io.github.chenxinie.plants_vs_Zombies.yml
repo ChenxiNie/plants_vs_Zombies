@@ -1,7 +1,8 @@
 app-id: io.github.chenxinie.plants_vs_Zombies
 runtime: org.gnome.Platform
-runtime-version: '51'
-sdk: org.gnome.Sdk
+runtime-version: '50'
+sdk: org.gnome.Platform
+appstream-compose: false
 command: squash-invasion
 finish-args:
   - --share=ipc
