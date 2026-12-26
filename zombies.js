@@ -264,9 +264,19 @@ function kite(g,angle,spread=0){
   path(g,'M-10 -14 L0 -20 L10 -14 L0 -3Z','#ef4222',null)
   g.restore()
 }
-export function prepareZombies(cuts,sprites){
+const squashCuts=[
+  [4,6,475,718],[516,7,549,717],[1066,4,517,720],[1606,0,566,724]
+]
+export function prepareZombies(atlas){
+  const sprites=squashCuts.map(([x,y,w,h])=>{
+    const canvas=surface(),g=canvas.getContext('2d')
+    const scale=240/h
+    g.imageSmoothingQuality='high'
+    g.drawImage(atlas,x,y,w,h,120-w*scale/2,0,w*scale,240)
+    return canvas
+  })
   for(const [t,i] of base.entries()){
-    const [x,y,w,h]=cuts[6+i]
+    const [x,y,w,h]=squashCuts[i]
     const line=collars[i]
     function layer(path){
       const canvas=surface(),g=canvas.getContext('2d')
@@ -280,7 +290,7 @@ export function prepareZombies(cuts,sprites){
       if(t===GIANT)g.filter='hue-rotate(-25deg) saturate(1.25)'
       if(t===DANCER)g.filter='hue-rotate(-52deg) saturate(1.25)'
       if(t===BACKUP)g.filter='hue-rotate(70deg)'
-      g.drawImage(sprites[6+i],0,0)
+      g.drawImage(sprites[i],0,0)
       g.restore()
       return canvas
     }

@@ -35,6 +35,14 @@
   </div>
   <dialog id="dialog"><div id="sheet"></div></dialog>
 </main>
-<script type="module" src="game.js"></script>
+<script type="module">
+  if (window === top && matchMedia('(pointer:coarse)').matches) {
+    const {landscape} = await import('./landscape.js')
+    document.querySelector('#stage').remove()
+    landscape(location.href, document.title)
+  } else {
+    await import('./game.js')
+  }
+</script>
 </body>
 </html>

@@ -8,11 +8,10 @@ const images=['plants','squash'].map(name=>{
   return img
 })
 await Promise.all(images.map(img=>img.decode()))
-// Rectangles in the two original atlases, measured from the top left.
+// Plant and shovel rectangles, measured from the top left.
 const cuts=[
  [26,30,456,450],[517,0,470,478],[1038,14,488,482],
  [10,519,455,491],[531,512,448,499],[1067,528,436,484],
- [4,6,475,718],[516,7,549,717],[1066,4,517,720],[1606,0,566,724],
 ]
 export function icon(id,canvas=document.createElement('canvas')){
   const [x,y,w,h]=cuts[id]
@@ -20,11 +19,11 @@ export function icon(id,canvas=document.createElement('canvas')){
   canvas.width=canvas.height=240
   const ctx=canvas.getContext('2d')
   ctx.imageSmoothingQuality='high'
-  ctx.drawImage(images[+(id>=6)],x,y,w,h,120-w*scale/2,120-h*scale/2,w*scale,h*scale)
+  ctx.drawImage(images[0],x,y,w,h,120-w*scale/2,120-h*scale/2,w*scale,h*scale)
   return canvas
 }
 const sprites=cuts.map((_,i)=>icon(i))
-prepareZombies(cuts,sprites)
+prepareZombies(images[1])
 const field=document.querySelector('#field')
 const ctx=field.getContext('2d')
 const turf=document.createElement('canvas')

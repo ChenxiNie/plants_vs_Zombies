@@ -39,3 +39,7 @@ Use case: stylized-concept. Edit this original 2D strategy game backdrop to a di
 Use case: stylized-concept. Edit this original 2D strategy game backdrop to a different chapter setting. Preserve exact wide 16:9 horizontal framing, bold dark ink contours, painterly cel shading and high-quality playful cartoon style. Preserve this near-orthographic overhead view with all scenery kept close to the extreme outer margins. Nothing at all in the central area from 13% to 87% across the image, from 14% to 85% of its height. An empty unobstructed field. No characters, UI or lettering. Transform this scene to a snow-covered alpine mountain chalet in winter. Unbroken pale icy blue snow field at center, snow-laden pine trees, snowy wooden fence with festive garlands, pinecones, red berries and frosted holly leaves along edges, deep draped snow on the steep cabin roof, warmly lit golden windows, little icicles. On the right edge a snowy path. Cool periwinkle, sky blue and winter whites, rich greens and a few red and gold accents. Bright sunny winter morning.
 
 farm.webp、plants.webp 和 squash.webp 是对应 PNG 的 WebP 版本。游戏加载 WebP 文件，原始 PNG 保留供后续美术修改。
+
+## 一锤爆瓜！
+
+夜市背景 `hammer/market.webp` 和透明标题 `hammer/title.webp` 使用 OpenAI 图像生成工具创作，导出为 WebP。气锤 `hammer/mallet.svg` 用 SVG 绘制。角色复用 `squash.webp` 和 `zombies.js` 的分层动画，水饺、红头巾和擀面杖也沿用小院里的设计。

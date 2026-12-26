@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#20102e">
+  <title>一锤爆瓜！ · 饺子夜市</title>
+  <link rel="icon" href="mallet.svg">
+  <link rel="stylesheet" href="arcade.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" x2=".2" y2="1"><stop stop-color="#fffad5"/><stop offset=".48" stop-color="#ffe43e"/><stop offset="1" stop-color="#ff8500"/></linearGradient>
+    <symbol id="cup" viewBox="0 0 64 64">
+      <g fill="url(#gold)" stroke="#773413" stroke-linejoin="round" stroke-width="3">
+        <path d="M16 12H3Q3 35 23 35L20 28Q10 27 9 18H16M48 12H61Q61 35 41 35L44 28Q54 27 55 18H48"/>
+        <path d="M28 34H36V47L47 53V58H17V53L28 47Z"/>
+        <path d="M12 6H52Q52 39 32 41Q12 39 12 6Z"/>
+        <path d="M32 10L36 18L45 19L38 25L40 34L32 29L24 34L26 25L19 19L28 18Z" fill="#ff8600" stroke="#fff3ac" stroke-width="2"/>
+      </g>
+    </symbol>
+    <symbol id="dumpling" viewBox="0 0 58 45">
+      <path d="M3 33Q4 27 11 22Q10 13 19 14Q21 5 29 10Q38 5 40 14Q48 12 48 22Q57 28 55 34Q30 46 3 33Z" fill="#ffe5aa" stroke="#60291b" stroke-width="4"/>
+      <path d="M8 32Q28 1 50 32Q30 40 8 32" fill="#fffbed"/>
+      <path d="M13 25L19 27M19 15L23 22M29 12V19M39 15L35 22M46 23L41 26" stroke="#d68942" stroke-width="3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="music" viewBox="0 0 36 36">
+      <path d="M3 13H10L18 6V30L10 23H3Z" fill="currentColor"/>
+      <path d="M23 12Q30 18 23 24M28 7Q40 18 28 29" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+<main id="stage">
+  <canvas id="yard" aria-label="点击倭瓜挥锤，或按数字 1、2、3 敲击上中下三路"></canvas>
+  <header>
+    <div id="points" class="plaque">
+      <svg><use href="#cup"/></svg>
+      <span id="label">最高分</span><strong id="score">0</strong>
+    </div>
+    <div id="status" class="plaque" hidden>
+      <b id="wave"></b>
+      <div id="lives" aria-label="剩余饺子">
+        <svg><use href="#dumpling"/></svg><svg><use href="#dumpling"/></svg><svg><use href="#dumpling"/></svg>
+      </div>
+    </div>
+    <nav>
+      <button id="sound" aria-label="音效" title="音效"><svg><use href="#music"/></svg></button>
+      <button id="help" aria-label="玩法说明">?</button>
+      <button id="pause" aria-label="暂停" title="暂停（空格）" hidden><svg viewBox="0 0 32 32"><path d="M6 4H13V28H6Z M19 4H26V28H19Z" fill="currentColor"/></svg></button>
+    </nav>
+  </header>
+  <section id="intro">
+    <h1><img alt="一锤爆瓜！" src="title.webp"></h1>
+    <button class="action" id="start" disabled><svg viewBox="0 0 32 36"><path d="M4 5Q4 1 8 3L29 16Q32 18 29 20L8 33Q4 35 4 31Z" fill="#fff9cd" stroke="#8e2c0f" stroke-width="3"/></svg><span>准备中</span></button>
+    <p>点击倭瓜挥锤，守住你的饺子！</p>
+  </section>
+  <div id="power" class="plaque" hidden>
+    <img src="mallet.svg" alt=""><b>重锤</b>
+    <div id="meter"><i></i><i></i><i></i><i></i><i></i></div>
+    <span id="chain"></span>
+  </div>
+  <dialog>
+    <h2></h2>
+    <div id="body"></div>
+    <button id="go" class="action"></button>
+    <button id="again" class="text">重新开始</button>
+    <button id="home" class="text">返回首页</button>
+  </dialog>
+  <noscript>请打开 JavaScript 以启动游戏。</noscript>
+</main>
+<script type="module">
+  if (window === top && matchMedia('(pointer:coarse)').matches) {
+    const {landscape} = await import('../landscape.js')
+    document.querySelector('#stage').remove()
+    landscape(location.href, document.title)
+  } else {
+    await import('./arcade.js')
+  }
+</script>
+</body>
+</html>
